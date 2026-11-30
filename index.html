@@ -43,6 +43,10 @@ input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-r
 .move{background:#0b2a4a;color:white;width:100%}
 .del{background:#ef4444;color:white;width:100%;margin-top:3px}
 .filter-info{background:#fff7ed;border:1px solid #fdba74;padding:8px;border-radius:8px;font-size:12px;text-align:center;margin-bottom:10px;display:none}
+.check-boxes{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0;padding:8px;border:1px solid #ddd;border-radius:8px;background:#f9fafb}
+.check-boxes label{background:white;border:1px solid #ddd;padding:7px 10px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer;display:flex;align-items:center;gap:5px}
+.check-boxes label:has(input:checked){background:#0b2a4a;color:white;border-color:#0b2a4a}
+.check-boxes input{width:auto;margin:0;accent-color:#0b2a4a}
 #printArea{display:none}
 @media print{
   body{background:white;padding:0}
@@ -68,8 +72,6 @@ input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-r
   <button class="tab" onclick="setTab(this,'Priority Job')">Priority Job</button>
   <button class="tab" onclick="setTab(this,'Meeting')">Meeting</button>
 </div>
-
-<!-- SEARCH EQUIPMENT -->
 <div class="card">
   <h3>SEARCH EQUIPMENT NO / TRACKING JOB</h3>
   <div class="search-box">
@@ -78,8 +80,6 @@ input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-r
   <button id="clearSearchBtn" class="clear-search" onclick="clearSearch()">Clear Search - Show All</button>
   <p id="searchInfo" style="font-size:12px;color:#0b2a4a;text-align:center;margin:6px 0 0;display:none">Searching for: <b id="searchText"></b> | Found: <b id="searchCount">0</b> job(s)</p>
 </div>
-
-<!-- TEAM -->
 <div class="card">
   <h3>Filter By Name - Click Name To Filter</h3>
   <div class="team" id="teamList"></div>
@@ -93,7 +93,6 @@ input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-r
     <p style="font-size:11px;color:#888;margin:0">New name will appear in filter above and in the task form. Click X on a name to remove that person.</p>
   </div>
 </div>
-
 <div class="card">
   <h3>Graph Status - <span class="tabName2">E-Log Issue</span> <span id="graphFilter"></span></h3>
   <div class="graph">
@@ -103,14 +102,12 @@ input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-r
   </div>
   <p style="text-align:center;font-size:12px;color:#666;margin:5px 0 0">Total: <b id="totalJob">0</b> | Completed: <b id="pct">0%</b></p>
 </div>
-
 <div class="card">
   <h3>Add New Task</h3>
   <input id="jobTitle" placeholder="Example: E-Log 1234 - Melaka Site Down">
-  <div class="row">
-    <select id="jobPerson"></select>
-    <select id="jobStatus"><option value="No Action">No Action</option><option value="In-Progress">In-Progress</option><option value="Complete">Complete</option></select>
-  </div>
+  <p style="font-size:12px;font-weight:bold;margin:8px 0 2px">Pick Names - Boleh Tick Banyak Orang:</p>
+  <div class="check-boxes" id="jobPersonChecks"></div>
+  <select id="jobStatus"><option value="No Action">No Action</option><option value="In-Progress">In-Progress</option><option value="Complete">Complete</option></select>
   <input id="jobDate" type="date">
   <button class="btn" onclick="addJob()">+ ADD TASK</button>
   <button class="btn-print" onclick="doPrint()">PRINT / SAVE PDF - This Tab Only</button>
@@ -123,7 +120,6 @@ input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-r
   <div class="col noaction"><h4>NO ACTION</h4><div id="colNoAction"></div></div>
 </div>
 </div>
-
 <div id="printArea">
   <h1>MOV TRACKING RECORD</h1>
   <p style="text-align:center">Print Date: <span id="printDate"></span> | Team: <span id="printTeam"></span></p>
@@ -136,7 +132,6 @@ input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-r
   <br><br>
   <table style="border:none"><tr><td style="border:none">Prepared By:<br><br><br>__________________<br>IBRAHIM</td><td style="border:none;text-align:right">Checked By:<br><br><br>__________________</td></tr></table>
 </div>
-
 <script>
 let currentTab='E-Log Issue', currentFilter='ALL', printMode='one', searchText='';
 let team=JSON.parse(localStorage.getItem('movTeam')||'["IBRAHIM","RIDZUAN","AHMAD","HAFIZUL","AZWAN","LUQMAN"]');
@@ -148,12 +143,11 @@ if(jobs.length==0){ jobs=[
 ];}
 document.getElementById('today').innerText=new Date().toLocaleDateString('en-GB');
 document.getElementById('jobDate').value=new Date().toISOString().slice(0,10);
-
 function renderTeam(){
   let html=`<div class="person all ${currentFilter=='ALL'?'active':''}" onclick="setFilter('ALL')">ALL - All</div>`;
   html+=team.map(n=>`<div class="person ${currentFilter==n?'active':''}" onclick="setFilter('${n}')">${n} <span class="x" onclick="event.stopPropagation();removePerson('${n}')">x</span></div>`).join('');
   document.getElementById('teamList').innerHTML=html;
-  document.getElementById('jobPerson').innerHTML=team.map(n=>`<option>${n}</option>`).join('');
+  document.getElementById('jobPersonChecks').innerHTML=team.map(n=>`<label><input type="checkbox" value="${n}"> ${n}</label>`).join('');
   document.getElementById('printTeam').innerText=team.join(', ');
 }
 function addPerson(){
@@ -186,13 +180,23 @@ function setFilter(name){
   else{info.style.display='block';document.getElementById('filterName').innerText=name;document.getElementById('graphFilter').innerText='- '+name;}
   render();
 }
-function addJob(){let t=document.getElementById('jobTitle').value;if(!t){alert('Please enter task title first');return;}jobs.push({tab:currentTab,title:t,person:document.getElementById('jobPerson').value,status:document.getElementById('jobStatus').value,date:document.getElementById('jobDate').value});document.getElementById('jobTitle').value='';save();render();}
+function addJob(){
+  let t=document.getElementById('jobTitle').value;
+  if(!t){alert('Please enter task title first');return;}
+  let selected=[...document.querySelectorAll('#jobPersonChecks input:checked')].map(c=>c.value);
+  if(selected.length==0){alert('Please tick at least 1 name');return;}
+  let personName=selected.join(', ');
+  jobs.push({tab:currentTab,title:t,person:personName,status:document.getElementById('jobStatus').value,date:document.getElementById('jobDate').value});
+  document.getElementById('jobTitle').value='';
+  document.querySelectorAll('#jobPersonChecks input:checked').forEach(c=>c.checked=false);
+  save();render();
+}
 function moveJob(i){let s=jobs[i].status;jobs[i].status=s=='No Action'?'In-Progress':s=='In-Progress'?'Complete':'No Action';save();render();}
 function delJob(i){if(confirm('Delete this task?')){jobs.splice(i,1);save();render();}}
 function save(){localStorage.setItem('movJobs',JSON.stringify(jobs));}
 function getFiltered(){
   let list=jobs.map((j,idx)=>({...j,idx})).filter(j=>j.tab==currentTab);
-  if(currentFilter!='ALL') list=list.filter(j=>j.person==currentFilter);
+  if(currentFilter!='ALL') list=list.filter(j=>j.person.split(',').map(s=>s.trim()).includes(currentFilter));
   if(searchText) list=list.filter(j=>j.title.toLowerCase().includes(searchText.toLowerCase()) || j.person.toLowerCase().includes(searchText.toLowerCase()) || j.date.includes(searchText));
   return list;
 }
@@ -216,7 +220,7 @@ function buildPrint(){
   document.getElementById('printDate').innerText=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   let data=[];
   if(printMode=='one'){ data=getFiltered(); document.getElementById('printTitle').innerText='Category: '+currentTab + (currentFilter!='ALL'?' | Name: '+currentFilter:' | Name: ALL') + (searchText?' | Search: '+searchText:''); }
-  else{ data=jobs.map((j,idx)=>({...j,idx})); if(currentFilter!='ALL') data=data.filter(j=>j.person==currentFilter); if(searchText) data=data.filter(j=>j.title.toLowerCase().includes(searchText.toLowerCase())); document.getElementById('printTitle').innerText='Category: ALL TABS' + (currentFilter!='ALL'?' | Name: '+currentFilter:' | Name: ALL') + (searchText?' | Search: '+searchText:''); }
+  else{ data=jobs.map((j,idx)=>({...j,idx})); if(currentFilter!='ALL') data=data.filter(j=>j.person.split(',').map(s=>s.trim()).includes(currentFilter)); if(searchText) data=data.filter(j=>j.title.toLowerCase().includes(searchText.toLowerCase())); document.getElementById('printTitle').innerText='Category: ALL TABS' + (currentFilter!='ALL'?' | Name: '+currentFilter:' | Name: ALL') + (searchText?' | Search: '+searchText:''); }
   let cc=data.filter(j=>j.status=='Complete').length;
   document.getElementById('printSummary').innerText=`Total: ${data.length} tasks | Complete: ${cc} | In-Progress: ${data.filter(j=>j.status=='In-Progress').length} | No Action: ${data.filter(j=>j.status=='No Action').length}`;
   document.getElementById('printBody').innerHTML=data.map((j,i)=>`<tr><td>${i+1}</td><td>${j.tab}</td><td>${j.title}</td><td>${j.person}</td><td>${j.date}</td><td>${j.status}</td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center">No Data</td></tr>';
