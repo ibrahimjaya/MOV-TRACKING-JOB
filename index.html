@@ -50,6 +50,8 @@ textarea{min-height:55px;resize:vertical}
 .check-boxes input{width:auto;margin:0;accent-color:#0b2a4a}
 .elog-box{background:#eff6ff;border:1px solid #bfdbfe;padding:10px;border-radius:10px;margin:8px 0}
 .elog-box h4{margin:0 0 5px;color:#0b2a4a;font-size:13px}
+.install-box{background:#fefce8;border:1px solid #fde68a;padding:10px;border-radius:10px;margin:8px 0}
+.install-box h4{margin:0 0 5px;color:#854d0e;font-size:13px}
 #printArea{display:none}
 @media print{
   body{background:white;padding:0}
@@ -104,13 +106,18 @@ textarea{min-height:55px;resize:vertical}
   <h3>Add New Task</h3>
   <input id="jobTitle" placeholder="Example: E-Log 1234 - Melaka Site Down">
   <div id="elogFields" class="elog-box">
-    <h4>E-Log Details - Isi Sini (Optional Tapi Digalakkan)</h4>
+    <h4>E-Log / Priority Details - Isi Sini</h4>
     <label style="font-size:12px;font-weight:bold">ISSUE - Apa Masalah?</label>
     <textarea id="jobIssue" placeholder="Contoh: MOV tak boleh start, alarm bunyi..."></textarea>
     <label style="font-size:12px;font-weight:bold">FINDING - Apa Yang Jumpa?</label>
     <textarea id="jobFinding" placeholder="Contoh: Kabel putus, fuse terbakar, sensor rosak..."></textarea>
     <label style="font-size:12px;font-weight:bold">ACTION TAKEN - Apa Dah Buat?</label>
     <textarea id="jobAction" placeholder="Contoh: Dah tukar kabel baru, dah reset system, dah test OK..."></textarea>
+  </div>
+  <div id="installFields" class="install-box" style="display:none">
+    <h4>Installation Details</h4>
+    <label style="font-size:12px;font-weight:bold">REMARKS</label>
+    <textarea id="jobRemarks" placeholder="Contoh: Tunggu barang sampai, site belum ready, perlu crane, customer request tangguh..."></textarea>
   </div>
   <p style="font-size:12px;font-weight:bold;margin:8px 0 2px">Pick Names - Boleh Tick Banyak Orang:</p>
   <div class="check-boxes" id="jobPersonChecks"></div>
@@ -133,7 +140,7 @@ textarea{min-height:55px;resize:vertical}
   <p id="printTitle" style="text-align:center;font-weight:bold"></p>
   <p id="printSummary" style="text-align:center"></p>
   <table>
-    <thead><tr><th>No</th><th>Category</th><th>Task / Title</th><th>Issue</th><th>Finding</th><th>Action Taken</th><th>Name</th><th>Date</th><th>Status</th></tr></thead>
+    <thead><tr><th>No</th><th>Category</th><th>Task / Title</th><th>Issue</th><th>Finding</th><th>Action Taken</th><th>Remarks</th><th>Name</th><th>Date</th><th>Status</th></tr></thead>
     <tbody id="printBody"></tbody>
   </table>
   <br><br>
@@ -144,9 +151,9 @@ let currentTab='E-Log Issue', currentFilter='ALL', printMode='one', searchText='
 let team=JSON.parse(localStorage.getItem('movTeam')||'["IBRAHIM","RIDZUAN","AHMAD","HAFIZUL","AZWAN","LUQMAN"]');
 let jobs=JSON.parse(localStorage.getItem('movJobs')||'[]');
 if(jobs.length==0){ jobs=[
- {tab:'E-Log Issue',title:'E-Log 101 - Check MOV Port Dickson',issue:'MOV tak boleh start',finding:'Kabel putus',action:'Dah tukar kabel baru',person:'IBRAHIM',status:'In-Progress',date:'2026-11-30'},
- {tab:'Installation',title:'Install Baru - Batu 7 Melaka - EQ 1234',issue:'',finding:'',action:'',person:'RIDZUAN',status:'No Action',date:'2026-12-01'},
- {tab:'Priority Job',title:'Priority - Site Down Tampin - EQ 5678',issue:'',finding:'',action:'',person:'HAFIZUL',status:'In-Progress',date:'2026-11-30'},
+ {tab:'E-Log Issue',title:'E-Log 101 - Check MOV Port Dickson',issue:'MOV tak boleh start',finding:'Kabel putus',action:'Dah tukar kabel baru',remarks:'',person:'IBRAHIM',status:'In-Progress',date:'2026-11-30'},
+ {tab:'Installation',title:'Install Baru - Batu 7 Melaka - EQ 1234',issue:'',finding:'',action:'',remarks:'Tunggu barang sampai',person:'RIDZUAN',status:'No Action',date:'2026-12-01'},
+ {tab:'Priority Job',title:'Priority - Site Down Tampin - EQ 5678',issue:'Site down',finding:'Power trip',action:'Dah reset',remarks:'',person:'HAFIZUL',status:'In-Progress',date:'2026-11-30'},
 ];}
 document.getElementById('today').innerText=new Date().toLocaleDateString('en-GB');
 document.getElementById('jobDate').value=new Date().toISOString().slice(0,10);
@@ -183,7 +190,9 @@ function setTab(btn,tab){
   currentTab=tab;
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
   document.querySelector('.tabName2').innerText=tab;
-  document.getElementById('elogFields').style.display = tab=='E-Log Issue' ? 'block' : 'none';
+  let isElog = tab=='E-Log Issue' || tab=='Priority Job';
+  document.getElementById('elogFields').style.display = isElog ? 'block' : 'none';
+  document.getElementById('installFields').style.display = tab=='Installation' ? 'block' : 'none';
   render();
 }
 function setFilter(name){
@@ -199,12 +208,14 @@ function addJob(){
   let selected=[...document.querySelectorAll('#jobPersonChecks input:checked')].map(c=>c.value);
   if(selected.length==0){alert('Please tick at least 1 name');return;}
   let personName=selected.join(', ');
-  let issue = currentTab=='E-Log Issue' ? document.getElementById('jobIssue').value.trim() : '';
-  let finding = currentTab=='E-Log Issue' ? document.getElementById('jobFinding').value.trim() : '';
-  let action = currentTab=='E-Log Issue' ? document.getElementById('jobAction').value.trim() : '';
-  jobs.push({tab:currentTab,title:t,issue,finding,action,person:personName,status:document.getElementById('jobStatus').value,date:document.getElementById('jobDate').value});
+  let isElog = currentTab=='E-Log Issue' || currentTab=='Priority Job';
+  let issue = isElog ? document.getElementById('jobIssue').value.trim() : '';
+  let finding = isElog ? document.getElementById('jobFinding').value.trim() : '';
+  let action = isElog ? document.getElementById('jobAction').value.trim() : '';
+  let remarks = currentTab=='Installation' ? document.getElementById('jobRemarks').value.trim() : '';
+  jobs.push({tab:currentTab,title:t,issue,finding,action,remarks,person:personName,status:document.getElementById('jobStatus').value,date:document.getElementById('jobDate').value});
   document.getElementById('jobTitle').value='';
-  document.getElementById('jobIssue').value=''; document.getElementById('jobFinding').value=''; document.getElementById('jobAction').value='';
+  document.getElementById('jobIssue').value=''; document.getElementById('jobFinding').value=''; document.getElementById('jobAction').value=''; document.getElementById('jobRemarks').value='';
   document.querySelectorAll('#jobPersonChecks input:checked').forEach(c=>c.checked=false);
   save();render();
 }
@@ -214,7 +225,7 @@ function save(){localStorage.setItem('movJobs',JSON.stringify(jobs));}
 function getFiltered(){
   let list=jobs.map((j,idx)=>({...j,idx})).filter(j=>j.tab==currentTab);
   if(currentFilter!='ALL') list=list.filter(j=>j.person.split(',').map(s=>s.trim()).includes(currentFilter));
-  if(searchText) list=list.filter(j=> (j.title+' '+(j.issue||'')+' '+(j.finding||'')+' '+(j.action||'')).toLowerCase().includes(searchText.toLowerCase()) || j.person.toLowerCase().includes(searchText.toLowerCase()) || j.date.includes(searchText));
+  if(searchText) list=list.filter(j=> (j.title+' '+(j.issue||'')+' '+(j.finding||'')+' '+(j.action||'')+' '+(j.remarks||'')).toLowerCase().includes(searchText.toLowerCase()) || j.person.toLowerCase().includes(searchText.toLowerCase()) || j.date.includes(searchText));
   return list;
 }
 function render(){
@@ -228,8 +239,8 @@ function render(){
   document.getElementById('barN').innerText=n.length;document.getElementById('barN').style.height=(20+n.length*18)+'px';
   let html=(arr)=>arr.map(j=>{
     let detail='';
-    if(j.issue||j.finding||j.action){
-      detail=`<div class="detail">${j.issue?`<b>Issue:</b> ${j.issue}<br>`:''}${j.finding?`<b>Finding:</b> ${j.finding}<br>`:''}${j.action?`<b>Action Taken:</b> ${j.action}`:''}</div>`;
+    if(j.issue||j.finding||j.action||j.remarks){
+      detail=`<div class="detail">${j.issue?`<b>Issue:</b> ${j.issue}<br>`:''}${j.finding?`<b>Finding:</b> ${j.finding}<br>`:''}${j.action?`<b>Action Taken:</b> ${j.action}<br>`:''}${j.remarks?`<b>Remarks:</b> ${j.remarks}`:''}</div>`;
     }
     return `<div class="job"><b>${j.title}</b>${detail}<span>${j.person} - ${j.date} - ${j.tab}</span><button class="move" onclick="moveJob(${j.idx})">Change Status To ${j.status=='No Action'?'In-Progress':j.status=='In-Progress'?'Complete':'No Action'}</button><button class="del" onclick="delJob(${j.idx})">Delete</button></div>`;
   }).join('')||'<p style="text-align:center;color:#999;font-size:12px">No Task Found</p>';
@@ -246,11 +257,11 @@ function buildPrint(){
   else{ data=jobs.map((j,idx)=>({...j,idx})); if(currentFilter!='ALL') data=data.filter(j=>j.person.split(',').map(s=>s.trim()).includes(currentFilter)); if(searchText) data=data.filter(j=>j.title.toLowerCase().includes(searchText.toLowerCase())); document.getElementById('printTitle').innerText='Category: ALL TABS' + (currentFilter!='ALL'?' | Name: '+currentFilter:' | Name: ALL') + (searchText?' | Search: '+searchText:''); }
   let cc=data.filter(j=>j.status=='Complete').length;
   document.getElementById('printSummary').innerText=`Total: ${data.length} tasks | Complete: ${cc} | In-Progress: ${data.filter(j=>j.status=='In-Progress').length} | No Action: ${data.filter(j=>j.status=='No Action').length}`;
-  document.getElementById('printBody').innerHTML=data.map((j,i)=>`<tr><td>${i+1}</td><td>${j.tab}</td><td>${j.title}</td><td>${j.issue||'-'}</td><td>${j.finding||'-'}</td><td>${j.action||'-'}</td><td>${j.person}</td><td>${j.date}</td><td>${j.status}</td></tr>`).join('')||'<tr><td colspan="9" style="text-align:center">No Data</td></tr>';
+  document.getElementById('printBody').innerHTML=data.map((j,i)=>`<tr><td>${i+1}</td><td>${j.tab}</td><td>${j.title}</td><td>${j.issue||'-'}</td><td>${j.finding||'-'}</td><td>${j.action||'-'}</td><td>${j.remarks||'-'}</td><td>${j.person}</td><td>${j.date}</td><td>${j.status}</td></tr>`).join('')||'<tr><td colspan="10" style="text-align:center">No Data</td></tr>';
 }
 function exportExcel(){
   let data = printMode=='all'? jobs : getFiltered();
-  let csv="No,Category,Task,Issue,Finding,Action Taken,Name,Date,Status\n"+data.map((j,i)=>`${i+1},"${j.tab}","${j.title}","${j.issue||''}","${j.finding||''}","${j.action||''}","${j.person}","${j.date}","${j.status}"`).join("\n");
+  let csv="No,Category,Task,Issue,Finding,Action Taken,Remarks,Name,Date,Status\n"+data.map((j,i)=>`${i+1},"${j.tab}","${j.title}","${j.issue||''}","${j.finding||''}","${j.action||''}","${j.remarks||''}","${j.person}","${j.date}","${j.status}"`).join("\n");
   let blob=new Blob(['\ufeff'+csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MOV_TRACKING_'+currentTab+'.csv';a.click();
 }
 renderTeam(); render();
