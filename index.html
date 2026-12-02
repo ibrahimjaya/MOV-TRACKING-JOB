@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MOV TRACKING RECORD V3 - ADA EDIT</title>
+<title>MOV TRACKING RECORD V5 - ADA SEARCH</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f0f2f5;padding:10px}
@@ -17,9 +17,19 @@ body{margin:0;background:#f0f2f5;padding:10px}
 h3{margin:0 0 10px;font-size:15px}
 input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px}
 .row{display:flex;gap:6px}.row>*{flex:1}
-.btn{background:#16a34a;color:white;border:none;padding:11px;border-radius:8px;font-weight:bold;width:100%;cursor:pointer}
+.btn{background:#16a34a;color:white;border:none;padding:11px;border-radius:8px;font-weight:bold;width:100%;cursor:pointer;margin-top:6px}
+.btnDark{background:#0b2a4a}.btnPurple{background:#7c3aed}.btnGreen{background:#15803d}.btnGrey{background:#64748b}
 .team{display:flex;flex-wrap:wrap;gap:6px}
 .person{background:#e0f2fe;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.person label{cursor:pointer;display:flex;gap:5px;align-items:center}
+.pickBox{display:flex;flex-wrap:wrap;gap:6px;background:#f8fafc;border:1px solid #ddd;border-radius:8px;padding:8px;margin:5px 0}
+.pickItem{background:white;border:1px solid #ddd;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:bold;display:flex;gap:5px;align-items:center;cursor:pointer}
+.pickItem input{width:auto;margin:0;accent-color:#16a34a}
+.pickItem.checked{background:#dcfce7;border-color:#16a34a}
+.searchBox{display:flex;gap:6px;align-items:center;background:#fff7ed;border:2px solid #f59e0b;border-radius:10px;padding:8px}
+.searchBox input{border:none;outline:none;font-size:14px;margin:0}
+.searchBox button{width:90px;background:#f59e0b;color:white;border:none;border-radius:8px;padding:10px;font-weight:bold;cursor:pointer}
+.chip{display:inline-block;background:#fef3c7;border:1px solid #f59e0b;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:bold;margin:2px;cursor:pointer}
 .graph{display:flex;align-items:end;gap:12px;height:90px;justify-content:center}
 .bar{width:55px;text-align:center;font-size:11px;font-weight:bold}.bar div{border-radius:6px 6px 0 0;color:white;padding-top:8px}
 .board{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
@@ -36,41 +46,75 @@ input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd
 </style>
 </head>
 <body>
-<div class="header"><h1>MOV TRACKING RECORD V3 - ADA EDIT</h1><p>Team MOV • <span id="today"></span> • Kalau nampak V3 ni, GitHub dah update ✅</p></div>
+
+<div class="header"><h1>MOV TRACKING RECORD V5 - ADA SEARCH</h1><p>Team MOV • <span id="today"></span> • Sekarang boleh search kerja lama ✅</p></div>
+
 <div class="tabs">
 <button class="tab active" onclick="setTab(this,'E-Log Issue')">E-Log Issue</button>
 <button class="tab" onclick="setTab(this,'Installation')">Installation</button>
 <button class="tab" onclick="setTab(this,'Priority Job')">Priority Job</button>
 <button class="tab" onclick="setTab(this,'Meeting')">Meeting</button>
 </div>
+
 <div class="card">
-<h3>👥 Team Attend - <span id="tabName">E-Log Issue</span></h3>
+<h3>👥 Team Attend - <span id="tabName">E-Log Issue</span> <span style="font-weight:normal;font-size:11px;color:#888">(Tick untuk filter)</span></h3>
 <div class="team" id="teamList"></div>
-<div class="row" style="margin-top:10px"><input id="newPerson" placeholder="Nama baru"><button class="btn" onclick="addPerson()" style="width:120px;background:#0b2a4a">+ Nama</button></div>
+<div class="row" style="margin-top:10px"><input id="newPerson" placeholder="Nama baru"><button class="btn btnDark" onclick="addPerson()" style="width:120px">+ Nama</button><button class="btn btnGrey" onclick="clearFilter()" style="width:120px">Clear Filter</button></div>
 </div>
+
 <div class="card">
 <h3>📊 Graph - <span class="tabName2">E-Log Issue</span></h3>
 <div class="graph"><div class="bar"><div id="barC" style="height:20px;background:#16a34a">0</div>Complete</div><div class="bar"><div id="barP" style="height:20px;background:#eab308">0</div>In-Progress</div><div class="bar"><div id="barN" style="height:20px;background:#ef4444">0</div>No Action</div></div>
 <p style="text-align:center;font-size:12px">Total: <b id="totalJob">0</b> | Siap: <b id="pct">0%</b></p>
 </div>
-<div class="card">
-<h3>➕ Key In Kerja Baru</h3>
+
+<div class="card" id="addForm">
+<h3>➕ Key In Kerja Baru - Tick Nama Je</h3>
 <input id="jobTitle" placeholder="Contoh: 75 MOV 166 - T 7508">
 <textarea id="jobIssue" rows="2" placeholder="Issue"></textarea>
 <textarea id="jobFinding" rows="2" placeholder="Finding"></textarea>
 <textarea id="jobAction" rows="2" placeholder="Action Taken"></textarea>
-<input id="jobPerson" placeholder="Nama - Contoh: IBRAHIM, RIDZUAN, AHMAD">
+<p style="font-size:12px;font-weight:bold;margin:10px 0 2px">👥 Pick Nama Siapa Buat Kerja Ni (Tick je):</p>
+<div class="pickBox" id="pickNames"></div>
+<p id="pickedPreview" style="font-size:12px;color:#16a34a;font-weight:bold;margin:2px 0">Dipilih: - Tiada lagi -</p>
 <div class="row"><select id="jobStatus"><option value="No Action">No Action</option><option value="In-Progress">In-Progress</option><option value="Complete">Complete</option></select><input id="jobDate" type="date"></div>
 <button class="btn" onclick="addJob()">+ TAMBAH KERJA</button>
+<button class="btn btnGrey" onclick="selectAllNames()">Tick Semua Nama</button>
 </div>
+
+<button class="btn" onclick="goAddTask()">+ ADD TASK</button>
+<button class="btn btnDark" onclick="window.print()">PRINT / SAVE PDF - This Tab Only</button>
+<button class="btn btnPurple" onclick="printAll()">PRINT / SAVE PDF - ALL TABS</button>
+<button class="btn btnGreen" onclick="downloadCSV()">DOWNLOAD EXCEL (CSV)</button>
+<div style="height:12px"></div>
+
+<div class="card">
+<h3>🔍 Search Kerja Lama</h3>
+<div class="searchBox"><span style="font-size:20px">🔍</span><input id="searchInput" placeholder="Taip sini... contoh: 75 MOV, Failed, RIDZUAN, 2026-11-26" oninput="doSearch(this.value)"><button onclick="clearSearch()">Clear ❌</button></div>
+<p style="font-size:11px;color:#888;margin:6px 0 0">Search ni cari dalam semua tab sekali. Dia akan tunjuk kat bawah ni jugak.</p>
+<div id="searchChips" style="margin-top:8px">
+<span style="font-size:11px;color:#888">Cari cepat: </span>
+<span class="chip" onclick="quickSearch('75 MOV')">75 MOV</span>
+<span class="chip" onclick="quickSearch('72 MOV')">72 MOV</span>
+<span class="chip" onclick="quickSearch('LOOP')">LOOP</span>
+<span class="chip" onclick="quickSearch('Failed')">Failed</span>
+<span class="chip" onclick="quickSearch('IBRAHIM')">IBRAHIM</span>
+<span class="chip" onclick="quickSearch('No Action')">No Action</span>
+</div>
+<p id="searchResultText" style="font-size:12px;font-weight:bold;color:#d97706;margin:8px 0 0;display:none"></p>
+</div>
+
 <div class="board">
 <div class="col complete"><h4>COMPLETE</h4><div id="colComplete"></div></div>
 <div class="col progress"><h4>IN-PROGRESS</h4><div id="colProgress"></div></div>
 <div class="col noaction"><h4>NO ACTION</h4><div id="colNoAction"></div></div>
 </div>
+
 <script>
 let currentTab='E-Log Issue';
-let jobs=JSON.parse(localStorage.getItem('movJobsV3')||'[]');
+let filterNames=[];
+let searchText='';
+let jobs=JSON.parse(localStorage.getItem('movJobsV5')||localStorage.getItem('movJobsV4')||localStorage.getItem('movJobsV3')||'[]');
 let team=JSON.parse(localStorage.getItem('movTeam')||'["IBRAHIM","RIDZUAN","AHMAD","HAFIZUL","AZWAN","LUQMAN"]');
 if(jobs.length==0){
 jobs=[
@@ -81,9 +125,16 @@ jobs=[
 }
 document.getElementById('today').innerText=new Date().toLocaleDateString('ms-MY');
 document.getElementById('jobDate').value=new Date().toISOString().slice(0,10);
-function save(){localStorage.setItem('movJobsV3',JSON.stringify(jobs));localStorage.setItem('movTeam',JSON.stringify(team));}
+function save(){localStorage.setItem('movJobsV5',JSON.stringify(jobs));localStorage.setItem('movTeam',JSON.stringify(team));}
 function setTab(btn,tab){currentTab=tab;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');document.getElementById('tabName').innerText=tab;document.querySelector('.tabName2').innerText=tab;render();}
-function addJob(){let t=document.getElementById('jobTitle').value.trim();if(!t){alert('Isi tajuk dulu bos');return;}jobs.push({tab:currentTab,title:t,issue:document.getElementById('jobIssue').value,finding:document.getElementById('jobFinding').value,action:document.getElementById('jobAction').value,person:document.getElementById('jobPerson').value,status:document.getElementById('jobStatus').value,date:document.getElementById('jobDate').value});['jobTitle','jobIssue','jobFinding','jobAction','jobPerson'].forEach(id=>document.getElementById(id).value='');save();render();}
+function getPickedNames(){let picked=[];document.querySelectorAll('.pickChk:checked').forEach(c=>picked.push(c.value));return picked.join(', ');}
+function updatePickedPreview(){let p=getPickedNames();document.getElementById('pickedPreview').innerText='Dipilih: '+(p||'- Tiada lagi -');document.querySelectorAll('.pickItem').forEach(el=>{let chk=el.querySelector('input');if(chk.checked) el.classList.add('checked'); else el.classList.remove('checked');});}
+function selectAllNames(){document.querySelectorAll('.pickChk').forEach(c=>c.checked=true);updatePickedPreview();}
+function goAddTask(){document.getElementById('addForm').scrollIntoView({behavior:'smooth'});document.getElementById('jobTitle').focus();}
+function doSearch(v){searchText=v.trim().toLowerCase();render();}
+function quickSearch(v){document.getElementById('searchInput').value=v;doSearch(v);document.getElementById('searchInput').scrollIntoView({behavior:'smooth'});}
+function clearSearch(){document.getElementById('searchInput').value='';searchText='';render();}
+function addJob(){let t=document.getElementById('jobTitle').value.trim();if(!t){alert('Isi tajuk dulu bos');return;}let names=getPickedNames();if(!names){alert('Tick nama dulu bos, siapa yang buat kerja ni?');return;}jobs.push({tab:currentTab,title:t,issue:document.getElementById('jobIssue').value,finding:document.getElementById('jobFinding').value,action:document.getElementById('jobAction').value,person:names,status:document.getElementById('jobStatus').value,date:document.getElementById('jobDate').value});['jobTitle','jobIssue','jobFinding','jobAction'].forEach(id=>document.getElementById(id).value='');document.querySelectorAll('.pickChk').forEach(c=>c.checked=false);updatePickedPreview();save();render();alert('Dah tambah! Nama: '+names);}
 function moveJob(i){let s=jobs[i].status;jobs[i].status=s=='No Action'?'In-Progress':s=='In-Progress'?'Complete':'No Action';save();render();}
 function delJob(i){if(confirm('Padam kerja ni?')){jobs.splice(i,1);save();render();}}
 function editJob(i){
@@ -92,23 +143,40 @@ let a=prompt('EDIT TAJUK:',j.title); if(a===null) return; j.title=a;
 let b=prompt('EDIT ISSUE:',j.issue||''); if(b!==null) j.issue=b;
 let c=prompt('EDIT FINDING:',j.finding||''); if(c!==null) j.finding=c;
 let d=prompt('EDIT ACTION TAKEN:',j.action||''); if(d!==null) j.action=d;
-let e=prompt('EDIT NAMA:',j.person); if(e!==null) j.person=e.toUpperCase();
+let listNama=team.map((n,idx)=>(idx+1)+'. '+n).join('\n');
+let e=prompt('EDIT NAMA:\nTaip nombor, contoh: 1,2,3\n\n'+listNama, j.person);
+if(e!==null){if(/^[0-9, ]+$/.test(e)){let picked=e.split(',').map(x=>team[parseInt(x.trim())-1]).filter(Boolean);if(picked.length>0) j.person=picked.join(', ');} else {j.person=e.toUpperCase();}}
 let f=prompt('EDIT TARIKH (YYYY-MM-DD):',j.date); if(f!==null) j.date=f;
+let g=prompt('EDIT STATUS:\nTaip: Complete / In-Progress / No Action',j.status); if(g!==null) j.status=g;
 save(); render(); alert('Dah siap edit bos! ✅');
 }
 function addPerson(){let n=document.getElementById('newPerson').value.trim().toUpperCase();if(!n)return;if(team.includes(n)){alert('Nama dah ada');return;}team.push(n);document.getElementById('newPerson').value='';save();render();}
-function delPerson(idx){if(confirm('Padam '+team[idx]+' ?')){team.splice(idx,1);save();render();}}
-function renamePerson(idx){let n=prompt('Tukar nama '+team[idx]+' kepada:',team[idx]);if(n){team[idx]=n.trim().toUpperCase();save();render();}}
+function toggleFilter(name,checked){if(checked){if(!filterNames.includes(name)) filterNames.push(name);}else{filterNames=filterNames.filter(x=>x!==name);}render();}
+function clearFilter(){filterNames=[];document.querySelectorAll('.filterChk').forEach(c=>c.checked=false);render();}
+function printAll(){let allTabs=['E-Log Issue','Installation','Priority Job','Meeting'];let html='<h1>MOV TRACKING RECORD - ALL TABS</h1>';allTabs.forEach(tab=>{html+='<h2>'+tab+'</h2>';jobs.filter(j=>j.tab==tab).forEach(j=>{html+='<div style="border:1px solid #ccc;padding:10px;margin:5px"><b>'+j.title+'</b><br>Issue: '+j.issue+'<br>Finding: '+j.finding+'<br>Action: '+j.action+'<br>'+j.person+' - '+j.date+' - '+j.status+'</div>';});});let w=window.open('','_blank');w.document.write(html);w.document.close();w.print();}
+function downloadCSV(){let csv='Tab,Title,Issue,Finding,Action Taken,Person,Date,Status\n';jobs.forEach(j=>{csv+='"'+j.tab+'","'+j.title.replace(/"/g,'')+'","'+(j.issue||'').replace(/"/g,'')+'","'+(j.finding||'').replace(/"/g,'')+'","'+(j.action||'').replace(/"/g,'')+'","'+j.person+'","'+j.date+'","'+j.status+'"\n';});let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='MOV_TRACKING.csv';a.click();}
+function matchesSearch(j){
+if(!searchText) return true;
+let all=(j.title+' '+j.issue+' '+j.finding+' '+j.action+' '+j.person+' '+j.date+' '+j.tab+' '+j.status).toLowerCase();
+return all.includes(searchText);
+}
 function render(){
-document.getElementById('teamList').innerHTML=team.map((n,i)=>`<div class="person" onclick="renamePerson(${i})">${n} <span onclick="event.stopPropagation();delPerson(${i})">❌</span></div>`).join('');
+document.getElementById('teamList').innerHTML=team.map(n=>`<div class="person"><label><input type="checkbox" class="filterChk" ${filterNames.includes(n)?'checked':''} onchange="toggleFilter('${n}',this.checked)"> ${n}</label></div>`).join('');
+let before=[];document.querySelectorAll('.pickChk:checked').forEach(c=>before.push(c.value));
+document.getElementById('pickNames').innerHTML=team.map(n=>`<label class="pickItem ${before.includes(n)?'checked':''}"><input type="checkbox" class="pickChk" value="${n}" ${before.includes(n)?'checked':''} onchange="updatePickedPreview()"> ${n}</label>`).join('');
 let list=jobs.map((j,idx)=>({...j,idx})).filter(j=>j.tab==currentTab);
-let cc=list.filter(j=>j.status=='Complete'),pp=list.filter(j=>j.status=='In-Progress'),nn=list.filter(j=>j.status=='No Action');
+if(filterNames.length>0){list=list.filter(j=>filterNames.some(f=>j.person.toUpperCase().includes(f)));}
+let searchList=list.filter(matchesSearch);
+let cc=searchList.filter(j=>j.status=='Complete'),pp=searchList.filter(j=>j.status=='In-Progress'),nn=searchList.filter(j=>j.status=='No Action');
+// Kalau tengah search, tunjuk jumlah hasil search, kalau tak, tunjuk total tab
+let st=document.getElementById('searchResultText');
+if(searchText){st.style.display='block';st.innerText='🔍 Jumpa '+searchList.length+' hasil untuk "'+searchText+'" dalam tab '+currentTab+' (Search ni cari dalam semua tab, tapi board ni tunjuk tab semasa je. Kalau tak jumpa, try tukar tab lain.)';}else{st.style.display='none';}
 document.getElementById('totalJob').innerText=list.length;
-document.getElementById('pct').innerText=list.length?Math.round(cc.length/list.length*100)+'%':'0%';
-document.getElementById('barC').innerText=cc.length;document.getElementById('barC').style.height=(20+cc.length*18)+'px';
-document.getElementById('barP').innerText=pp.length;document.getElementById('barP').style.height=(20+pp.length*18)+'px';
-document.getElementById('barN').innerText=nn.length;document.getElementById('barN').style.height=(20+nn.length*18)+'px';
-let html=(arr)=>arr.map(j=>`<div class="job"><b>${j.title}</b><div class="detail"><b>Issue:</b><div>${j.issue||'-'}</div><b>Finding:</b><div>${j.finding||'-'}</div><b>Action Taken:</b><div>${j.action||'-'}</div></div><div class="meta">${j.person} - ${j.date} - ${j.tab}</div><button class="move" onclick="moveJob(${j.idx})">Change Status To ${j.status=='No Action'?'In-Progress':j.status=='In-Progress'?'Complete':'No Action'}</button><button class="edit" onclick="editJob(${j.idx})">✏️ Edit</button><button class="del" onclick="delJob(${j.idx})">Delete</button></div>`).join('')||'<p style="text-align:center;color:#999;font-size:12px">Tiada kerja</p>';
+document.getElementById('pct').innerText=list.length?Math.round(list.filter(j=>j.status=='Complete').length/list.length*100)+'%':'0%';
+document.getElementById('barC').innerText=list.filter(j=>j.status=='Complete').length;document.getElementById('barC').style.height=(20+list.filter(j=>j.status=='Complete').length*18)+'px';
+document.getElementById('barP').innerText=list.filter(j=>j.status=='In-Progress').length;document.getElementById('barP').style.height=(20+list.filter(j=>j.status=='In-Progress').length*18)+'px';
+document.getElementById('barN').innerText=list.filter(j=>j.status=='No Action').length;document.getElementById('barN').style.height=(20+list.filter(j=>j.status=='No Action').length*18)+'px';
+let html=(arr)=>arr.map(j=>`<div class="job"><b>${j.title}</b><div class="detail"><b>Issue:</b><div>${j.issue||'-'}</div><b>Finding:</b><div>${j.finding||'-'}</div><b>Action Taken:</b><div>${j.action||'-'}</div></div><div class="meta">${j.person} - ${j.date} - ${j.tab}</div><button class="move" onclick="moveJob(${j.idx})">Change Status To ${j.status=='No Action'?'In-Progress':j.status=='In-Progress'?'Complete':'No Action'}</button><button class="edit" onclick="editJob(${j.idx})">✏️ Edit</button><button class="del" onclick="delJob(${j.idx})">Delete</button></div>`).join('')||'<p style="text-align:center;color:#999;font-size:12px">No Task Found - Cuba tukar tab atau clear search</p>';
 document.getElementById('colComplete').innerHTML=html(cc);
 document.getElementById('colProgress').innerHTML=html(pp);
 document.getElementById('colNoAction').innerHTML=html(nn);
