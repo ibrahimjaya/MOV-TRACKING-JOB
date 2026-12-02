@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MOV TRACKING RECORD</title>
+<title>MOV TRACKING RECORD V3 - ADA EDIT</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f0f2f5;padding:10px}
@@ -37,7 +37,7 @@ input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd
 </head>
 <body>
 
-<div class="header"><h1>MOV TRACKING RECORD</h1><p>Team MOV • <span id="today"></span></p></div>
+<div class="header"><h1>MOV TRACKING RECORD V3 - ADA EDIT</h1><p>Team MOV • <span id="today"></span> • Kalau nampak V3 ni, file baru dah jadi ✅</p></div>
 
 <div class="tabs">
 <button class="tab active" onclick="setTab(this,'E-Log Issue')">E-Log Issue</button>
@@ -50,7 +50,6 @@ input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd
 <h3>👥 Team Attend - <span id="tabName">E-Log Issue</span></h3>
 <div class="team" id="teamList"></div>
 <div class="row" style="margin-top:10px"><input id="newPerson" placeholder="Nama baru"><button class="btn" onclick="addPerson()" style="width:120px;background:#0b2a4a">+ Nama</button></div>
-<p style="font-size:11px;color:#888;margin:5px 0 0">Tekan nama untuk tukar nama. Tekan ❌ untuk padam nama.</p>
 </div>
 
 <div class="card">
@@ -62,9 +61,9 @@ input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd
 <div class="card">
 <h3>➕ Key In Kerja Baru</h3>
 <input id="jobTitle" placeholder="Contoh: 75 MOV 166 - T 7508">
-<textarea id="jobIssue" rows="2" placeholder="Issue: Contoh: Failed to operate"></textarea>
-<textarea id="jobFinding" rows="2" placeholder="Finding: Contoh: main card, switch mechanism..."></textarea>
-<textarea id="jobAction" rows="2" placeholder="Action Taken: Contoh: Do troubleshoot & plan to replace..."></textarea>
+<textarea id="jobIssue" rows="2" placeholder="Issue"></textarea>
+<textarea id="jobFinding" rows="2" placeholder="Finding"></textarea>
+<textarea id="jobAction" rows="2" placeholder="Action Taken"></textarea>
 <input id="jobPerson" placeholder="Nama - Contoh: IBRAHIM, RIDZUAN, AHMAD">
 <div class="row"><select id="jobStatus"><option value="No Action">No Action</option><option value="In-Progress">In-Progress</option><option value="Complete">Complete</option></select><input id="jobDate" type="date"></div>
 <button class="btn" onclick="addJob()">+ TAMBAH KERJA</button>
@@ -78,7 +77,7 @@ input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd
 
 <script>
 let currentTab='E-Log Issue';
-let jobs=JSON.parse(localStorage.getItem('movJobsV2')||'[]');
+let jobs=JSON.parse(localStorage.getItem('movJobsV3')||'[]');
 let team=JSON.parse(localStorage.getItem('movTeam')||'["IBRAHIM","RIDZUAN","AHMAD","HAFIZUL","AZWAN","LUQMAN"]');
 if(jobs.length==0){
 jobs=[
@@ -89,7 +88,7 @@ jobs=[
 }
 document.getElementById('today').innerText=new Date().toLocaleDateString('ms-MY');
 document.getElementById('jobDate').value=new Date().toISOString().slice(0,10);
-function save(){localStorage.setItem('movJobsV2',JSON.stringify(jobs));localStorage.setItem('movTeam',JSON.stringify(team));}
+function save(){localStorage.setItem('movJobsV3',JSON.stringify(jobs));localStorage.setItem('movTeam',JSON.stringify(team));}
 function setTab(btn,tab){currentTab=tab;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');document.getElementById('tabName').innerText=tab;document.querySelector('.tabName2').innerText=tab;render();}
 function addJob(){let t=document.getElementById('jobTitle').value.trim();if(!t){alert('Isi tajuk dulu bos');return;}jobs.push({tab:currentTab,title:t,issue:document.getElementById('jobIssue').value,finding:document.getElementById('jobFinding').value,action:document.getElementById('jobAction').value,person:document.getElementById('jobPerson').value,status:document.getElementById('jobStatus').value,date:document.getElementById('jobDate').value});['jobTitle','jobIssue','jobFinding','jobAction','jobPerson'].forEach(id=>document.getElementById(id).value='');save();render();}
 function moveJob(i){let s=jobs[i].status;jobs[i].status=s=='No Action'?'In-Progress':s=='In-Progress'?'Complete':'No Action';save();render();}
