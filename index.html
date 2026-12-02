@@ -1,269 +1,160 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ms">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MOV TRACKING RECORD</title>
+<title>MOV TRACKING RECORD - V2 Editable</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f0f2f5;padding:10px}
-.header{background:#0b2a4a;color:white;padding:15px;border-radius:12px;text-align:center}
+.header{background:#0b2a4a;color:white;padding:15px;border-radius:12px;text-align:center;position:relative}
 .header h1{margin:0;font-size:22px;letter-spacing:1px}
 .header p{margin:5px 0 0;font-size:12px;opacity:.8}
+.header button{position:absolute;right:10px;top:10px;background:white;color:#0b2a4a;border:none;padding:6px 10px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px}
 .tabs{display:flex;gap:6px;margin:12px 0;overflow:auto}
 .tab{flex:1;min-width:90px;padding:10px;border:none;border-radius:10px;background:white;font-weight:bold;cursor:pointer}
 .tab.active{background:#0b2a4a;color:white}
 .card{background:white;padding:12px;border-radius:12px;margin-bottom:12px;box-shadow:0 2px 5px rgba(0,0,0,.08)}
-h3{margin:0 0 10px;font-size:15px}
+h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+h3 button{background:#0b2a4a;color:white;border:none;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:12px}
 input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px}
-textarea{min-height:55px;resize:vertical}
 .row{display:flex;gap:6px}.row>*{flex:1}
 .btn{background:#16a34a;color:white;border:none;padding:11px;border-radius:8px;font-weight:bold;width:100%;cursor:pointer}
-.btn-small{background:#0b2a4a;color:white;border:none;padding:10px 12px;border-radius:8px;font-weight:bold;cursor:pointer;white-space:nowrap}
-.btn-print{background:#0b2a4a;color:white;border:none;padding:11px;border-radius:8px;font-weight:bold;width:100%;cursor:pointer;margin-top:6px}
-.btn-excel{background:#0f7a3d;color:white;border:none;padding:11px;border-radius:8px;font-weight:bold;width:100%;cursor:pointer;margin-top:6px}
+.btn2{background:#0b2a4a}
 .team{display:flex;flex-wrap:wrap;gap:6px}
-.person{background:#e0f2fe;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer;border:2px solid transparent;position:relative}
-.person.active{background:#0b2a4a;color:white;border-color:#0b2a4a}
-.person.all{background:#fef08a}
-.person .x{color:#ef4444;margin-left:4px;font-weight:bold}
-.search-box input{padding:12px;border:2px solid #0b2a4a;background:#eff6ff;font-weight:bold}
-.clear-search{background:#ef4444;color:white;border:none;padding:10px;border-radius:8px;font-weight:bold;width:100%;cursor:pointer;margin-top:4px;display:none}
+.person{background:#e0f2fe;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold;display:flex;gap:6px;align-items:center}
+.person span{cursor:pointer;color:#ef4444}
 .graph{display:flex;align-items:end;gap:12px;height:90px;justify-content:center;padding-top:5px}
-.bar{width:55px;text-align:center;font-size:11px;font-weight:bold}
-.bar div{border-radius:6px 6px 0 0;color:white;padding-top:8px}
+.bar{width:55px;text-align:center;font-size:11px;font-weight:bold}.bar div{border-radius:6px 6px 0 0;color:white;padding-top:8px}
 .board{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.col{border-radius:10px;padding:8px;min-height:180px}
-.col h4{text-align:center;margin:5px 0;font-size:13px}
+.col{border-radius:10px;padding:8px;min-height:180px}.col h4{text-align:center;margin:5px 0;font-size:13px}
 .complete{background:#dcfce7}.progress{background:#fef9c3}.noaction{background:#fee2e2}
 .job{background:white;padding:8px;border-radius:8px;margin-bottom:8px;font-size:12px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.job b{display:block;font-size:13px}
-.job span{color:#666;font-size:11px}
-.job .detail{background:#f8fafc;border-left:3px solid #0b2a4a;padding:6px;margin:6px 0;font-size:12px;line-height:1.5}
-.job button{margin-top:6px;padding:5px;font-size:11px;border:none;border-radius:6px;cursor:pointer}
-.move{background:#0b2a4a;color:white;width:100%}
-.del{background:#ef4444;color:white;width:100%;margin-top:3px}
-.filter-info{background:#fff7ed;border:1px solid #fdba74;padding:8px;border-radius:8px;font-size:12px;text-align:center;margin-bottom:10px;display:none}
-.check-boxes{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0;padding:8px;border:1px solid #ddd;border-radius:8px;background:#f9fafb}
-.check-boxes label{background:white;border:1px solid #ddd;padding:7px 10px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer;display:flex;align-items:center;gap:5px}
-.check-boxes label:has(input:checked){background:#0b2a4a;color:white;border-color:#0b2a4a}
-.check-boxes input{width:auto;margin:0;accent-color:#0b2a4a}
-.elog-box{background:#eff6ff;border:1px solid #bfdbfe;padding:10px;border-radius:10px;margin:8px 0}
-.elog-box h4{margin:0 0 5px;color:#0b2a4a;font-size:13px}
-.install-box{background:#fefce8;border:1px solid #fde68a;padding:10px;border-radius:10px;margin:8px 0}
-.install-box h4{margin:0 0 5px;color:#854d0e;font-size:13px}
-#printArea{display:none}
-@media print{
-  body{background:white;padding:0}
-  .no-print{display:none !important}
-  #printArea{display:block !important}
-  #printArea h1{text-align:center;font-size:20px}
-  #printArea table{width:100%;border-collapse:collapse;font-size:11px}
-  #printArea th,#printArea td{border:1px solid #000;padding:6px;text-align:left}
-  #printArea th{background:#0b2a4a;color:white}
-}
-@media(max-width:600px){.board{grid-template-columns:1fr}}
+.job b{display:block;font-size:13px}.job span{color:#666;font-size:11px}
+.job .btns{display:flex;gap:4px;margin-top:6px}
+.job button{flex:1;padding:6px;font-size:11px;border:none;border-radius:6px;cursor:pointer}
+.move{background:#0b2a4a;color:white}.edit{background:#f59e0b;color:white}.del{background:#ef4444;color:white}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;align-items:center;justify-content:center;padding:15px}
+.modal.open{display:flex}.modalBox{background:white;width:100%;max-width:420px;border-radius:14px;padding:16px}
+@media(max-width:600px){.board{grid-template-columns:1fr}.graph{height:80px}}
 </style>
 </head>
 <body>
-<div class="no-print">
+
 <div class="header">
-  <h1>MOV TRACKING RECORD</h1>
-  <p>Team MOV - Daily Tracking - <span id="today"></span></p>
+  <h1 id="mainTitle">MOV TRACKING RECORD</h1>
+  <p>Team MOV • Tracking Harian • <span id="today"></span></p>
+  <button onclick="editTitle()">✏️ Edit Tajuk</button>
 </div>
+
 <div class="tabs">
   <button class="tab active" onclick="setTab(this,'E-Log Issue')">E-Log Issue</button>
   <button class="tab" onclick="setTab(this,'Installation')">Installation</button>
   <button class="tab" onclick="setTab(this,'Priority Job')">Priority Job</button>
   <button class="tab" onclick="setTab(this,'Meeting')">Meeting</button>
 </div>
+
 <div class="card">
-  <h3>SEARCH EQUIPMENT NO / TRACKING JOB</h3>
-  <div class="search-box"><input id="searchInput" placeholder="Type Equipment No. Example: 1234, E-Log 101..." oninput="setSearch(this.value)"></div>
-  <button id="clearSearchBtn" class="clear-search" onclick="clearSearch()">Clear Search - Show All</button>
-  <p id="searchInfo" style="font-size:12px;color:#0b2a4a;text-align:center;margin:6px 0 0;display:none">Searching for: <b id="searchText"></b> | Found: <b id="searchCount">0</b> job(s)</p>
-</div>
-<div class="card">
-  <h3>Filter By Name - Click Name To Filter</h3>
+  <h3>👥 Team Attend - <span id="tabName">E-Log Issue</span> <button onclick="openTeamModal()">✏️ Edit Team</button></h3>
   <div class="team" id="teamList"></div>
-  <div id="filterInfo" class="filter-info">Showing tasks for: <b id="filterName">ALL</b> | <a href="#" onclick="setFilter('ALL');return false;">Clear Filter</a></div>
-  <div style="border-top:1px dashed #ddd;margin-top:10px;padding-top:10px">
-    <h3 style="margin-bottom:4px">Add New Team Member</h3>
-    <div class="row"><input id="newPerson" placeholder="Type new name. Example: FAIZAL"><button class="btn-small" onclick="addPerson()">+ ADD</button></div>
-  </div>
+  <p style="font-size:11px;color:#888;margin:8px 0 0">Tekan ✏️ untuk tambah / tukar / padam nama. Tekan ❌ kat nama untuk padam terus.</p>
 </div>
+
 <div class="card">
-  <h3>Graph Status - <span class="tabName2">E-Log Issue</span> <span id="graphFilter"></span></h3>
+  <h3>📊 Graph Status - <span class="tabName2">E-Log Issue</span></h3>
   <div class="graph">
     <div class="bar"><div id="barC" style="height:20px;background:#16a34a">0</div>Complete</div>
     <div class="bar"><div id="barP" style="height:20px;background:#eab308">0</div>In-Progress</div>
     <div class="bar"><div id="barN" style="height:20px;background:#ef4444">0</div>No Action</div>
   </div>
-  <p style="text-align:center;font-size:12px;color:#666;margin:5px 0 0">Total: <b id="totalJob">0</b> | Completed: <b id="pct">0%</b></p>
+  <p style="text-align:center;font-size:12px;color:#666;margin:5px 0 0">Total: <b id="totalJob">0</b> kerja | Siap: <b id="pct">0%</b></p>
 </div>
+
 <div class="card">
-  <h3>Add New Task</h3>
-  <input id="jobTitle" placeholder="Example: E-Log 1234 - Melaka Site Down">
-  <div id="elogFields" class="elog-box">
-    <h4>E-Log / Priority Details - Isi Sini</h4>
-    <label style="font-size:12px;font-weight:bold">ISSUE - Apa Masalah?</label>
-    <textarea id="jobIssue" placeholder="Contoh: MOV tak boleh start, alarm bunyi..."></textarea>
-    <label style="font-size:12px;font-weight:bold">FINDING - Apa Yang Jumpa?</label>
-    <textarea id="jobFinding" placeholder="Contoh: Kabel putus, fuse terbakar, sensor rosak..."></textarea>
-    <label style="font-size:12px;font-weight:bold">ACTION TAKEN - Apa Dah Buat?</label>
-    <textarea id="jobAction" placeholder="Contoh: Dah tukar kabel baru, dah reset system, dah test OK..."></textarea>
+  <h3>➕ Key In Kerja Baru</h3>
+  <input id="jobTitle" placeholder="Contoh: E-Log 1234 - Site Melaka rosak">
+  <textarea id="jobNote" rows="2" placeholder="Nota / Remarks (optional) - contoh: Tunggu sparepart, dah call vendor..."></textarea>
+  <div class="row">
+    <select id="jobPerson"></select>
+    <select id="jobStatus"><option value="No Action">No Action</option><option value="In-Progress">In-Progress</option><option value="Complete">Complete</option></select>
   </div>
-  <div id="installFields" class="install-box" style="display:none">
-    <h4>Installation Details</h4>
-    <label style="font-size:12px;font-weight:bold">REMARKS</label>
-    <textarea id="jobRemarks" placeholder="Contoh: Tunggu barang sampai, site belum ready, perlu crane, customer request tangguh..."></textarea>
-  </div>
-  <p style="font-size:12px;font-weight:bold;margin:8px 0 2px">Pick Names - Boleh Tick Banyak Orang:</p>
-  <div class="check-boxes" id="jobPersonChecks"></div>
-  <select id="jobStatus"><option value="No Action">No Action</option><option value="In-Progress">In-Progress</option><option value="Complete">Complete</option></select>
   <input id="jobDate" type="date">
-  <button class="btn" onclick="addJob()">+ ADD TASK</button>
-  <button class="btn-print" onclick="doPrint()">PRINT / SAVE PDF - This Tab Only</button>
-  <button class="btn-print" style="background:#7c3aed" onclick="doPrintAll()">PRINT / SAVE PDF - ALL TABS</button>
-  <button class="btn-excel" onclick="exportExcel()">DOWNLOAD EXCEL (CSV)</button>
+  <button class="btn" onclick="addJob()">+ TAMBAH KERJA</button>
 </div>
+
 <div class="board">
-  <div class="col complete"><h4>COMPLETE</h4><div id="colComplete"></div></div>
-  <div class="col progress"><h4>IN-PROGRESS</h4><div id="colProgress"></div></div>
-  <div class="col noaction"><h4>NO ACTION</h4><div id="colNoAction"></div></div>
+  <div class="col complete"><h4>✅ COMPLETE</h4><div id="colComplete"></div></div>
+  <div class="col progress"><h4>🔄 IN-PROGRESS</h4><div id="colProgress"></div></div>
+  <div class="col noaction"><h4>⛔ NO ACTION</h4><div id="colNoAction"></div></div>
 </div>
-</div>
-<div id="printArea">
-  <h1>MOV TRACKING RECORD</h1>
-  <p style="text-align:center">Print Date: <span id="printDate"></span> | Team: <span id="printTeam"></span></p>
-  <p id="printTitle" style="text-align:center;font-weight:bold"></p>
-  <p id="printSummary" style="text-align:center"></p>
-  <table>
-    <thead><tr><th>No</th><th>Category</th><th>Task / Title</th><th>Issue</th><th>Finding</th><th>Action Taken</th><th>Remarks</th><th>Name</th><th>Date</th><th>Status</th></tr></thead>
-    <tbody id="printBody"></tbody>
-  </table>
-  <br><br>
-  <table style="border:none"><tr><td style="border:none">Prepared By:<br><br><br>__________________<br>IBRAHIM</td><td style="border:none;text-align:right">Checked By:<br><br><br>__________________</td></tr></table>
-</div>
+
+<!-- MODAL EDIT TASK -->
+<div class="modal" id="editModal"><div class="modalBox">
+  <h3>Edit Kerja <button onclick="closeModal('editModal')" style="background:#eee;color:#000">X</button></h3>
+  <input id="editTitle" placeholder="Tajuk kerja">
+  <textarea id="editNote" rows="2" placeholder="Nota / Remarks"></textarea>
+  <div class="row"><select id="editPerson"></select><select id="editStatus"><option value="No Action">No Action</option><option value="In-Progress">In-Progress</option><option value="Complete">Complete</option></select></div>
+  <input id="editDate" type="date">
+  <button class="btn btn2" onclick="saveEdit()">💾 SIMPAN EDIT</button>
+</div></div>
+
+<!-- MODAL EDIT TEAM -->
+<div class="modal" id="teamModal"><div class="modalBox">
+  <h3>Edit Team <button onclick="closeModal('teamModal')" style="background:#eee;color:#000">X</button></h3>
+  <div class="row"><input id="newPerson" placeholder="Nama baru - contoh: FAIZ"><button class="btn" onclick="addPerson()" style="width:110px">+ Tambah</button></div>
+  <div id="teamEditList" style="margin-top:10px"></div>
+  <p style="font-size:11px;color:#888">Tekan nama untuk tukar nama. Tekan Padam untuk buang.</p>
+  <button class="btn btn2" onclick="closeModal('teamModal')">DONE</button>
+</div></div>
+
 <script>
-let currentTab='E-Log Issue', currentFilter='ALL', printMode='one', searchText='';
-let team=JSON.parse(localStorage.getItem('movTeam')||'["IBRAHIM","RIDZUAN","AHMAD","HAFIZUL","AZWAN","LUQMAN"]');
+let currentTab='E-Log Issue';
 let jobs=JSON.parse(localStorage.getItem('movJobs')||'[]');
-if(jobs.length==0){ jobs=[
- {tab:'E-Log Issue',title:'E-Log 101 - Check MOV Port Dickson',issue:'MOV tak boleh start',finding:'Kabel putus',action:'Dah tukar kabel baru',remarks:'',person:'IBRAHIM',status:'In-Progress',date:'2026-11-30'},
- {tab:'Installation',title:'Install Baru - Batu 7 Melaka - EQ 1234',issue:'',finding:'',action:'',remarks:'Tunggu barang sampai',person:'RIDZUAN',status:'No Action',date:'2026-12-01'},
- {tab:'Priority Job',title:'Priority - Site Down Tampin - EQ 5678',issue:'Site down',finding:'Power trip',action:'Dah reset',remarks:'',person:'HAFIZUL',status:'In-Progress',date:'2026-11-30'},
-];}
-document.getElementById('today').innerText=new Date().toLocaleDateString('en-GB');
+let team=JSON.parse(localStorage.getItem('movTeam')||'["IBRAHIM","RIDZUAN","AHMAD","HAFIZUL","AZWAN","LUQMAN"]');
+let mainTitle=localStorage.getItem('movTitle')||'MOV TRACKING RECORD';
+let editIndex=-1;
+if(jobs.length==0){
+  jobs=[
+    {tab:'E-Log Issue',title:'E-Log 101 - Check MOV Port Dickson',note:'',person:'IBRAHIM',status:'In-Progress',date:'2026-11-30'},
+    {tab:'Installation',title:'Install Baru - Batu 7 Melaka',note:'',person:'RIDZUAN',status:'No Action',date:'2026-12-01'},
+    {tab:'Priority Job',title:'Priority - Site Down Tampin',note:'',person:'HAFIZUL',status:'In-Progress',date:'2026-11-30'},
+  ];
+}
+document.getElementById('today').innerText=new Date().toLocaleDateString('ms-MY');
 document.getElementById('jobDate').value=new Date().toISOString().slice(0,10);
-function renderTeam(){
-  let html=`<div class="person all ${currentFilter=='ALL'?'active':''}" onclick="setFilter('ALL')">ALL - All</div>`;
-  html+=team.map(n=>`<div class="person ${currentFilter==n?'active':''}" onclick="setFilter('${n}')">${n} <span class="x" onclick="event.stopPropagation();removePerson('${n}')">x</span></div>`).join('');
-  document.getElementById('teamList').innerHTML=html;
-  document.getElementById('jobPersonChecks').innerHTML=team.map(n=>`<label><input type="checkbox" value="${n}"> ${n}</label>`).join('');
-  document.getElementById('printTeam').innerText=team.join(', ');
-}
-function addPerson(){
-  let v=document.getElementById('newPerson').value.trim().toUpperCase();
-  if(!v){alert('Please type a name first');return;}
-  if(team.includes(v)){alert('Name already exists');return;}
-  team.push(v); localStorage.setItem('movTeam',JSON.stringify(team));
-  document.getElementById('newPerson').value=''; renderTeam(); render();
-  alert(v+' added to team!');
-}
-function removePerson(n){
-  if(!confirm('Remove '+n+' from team? Their tasks will remain.')) return;
-  team=team.filter(t=>t!=n); localStorage.setItem('movTeam',JSON.stringify(team));
-  if(currentFilter==n) currentFilter='ALL';
-  renderTeam(); render();
-}
-function setSearch(val){
-  searchText=val.trim();
-  document.getElementById('clearSearchBtn').style.display=searchText?'block':'none';
-  document.getElementById('searchInfo').style.display=searchText?'block':'none';
-  document.getElementById('searchText').innerText=searchText;
-  render();
-}
-function clearSearch(){ document.getElementById('searchInput').value=''; setSearch(''); }
-function setTab(btn,tab){
-  currentTab=tab;
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
-  document.querySelector('.tabName2').innerText=tab;
-  let isElog = tab=='E-Log Issue' || tab=='Priority Job';
-  document.getElementById('elogFields').style.display = isElog ? 'block' : 'none';
-  document.getElementById('installFields').style.display = tab=='Installation' ? 'block' : 'none';
-  render();
-}
-function setFilter(name){
-  currentFilter=name; renderTeam();
-  let info=document.getElementById('filterInfo');
-  if(name=='ALL'){info.style.display='none';document.getElementById('graphFilter').innerText='';}
-  else{info.style.display='block';document.getElementById('filterName').innerText=name;document.getElementById('graphFilter').innerText='- '+name;}
-  render();
-}
-function addJob(){
-  let t=document.getElementById('jobTitle').value;
-  if(!t){alert('Please enter task title first');return;}
-  let selected=[...document.querySelectorAll('#jobPersonChecks input:checked')].map(c=>c.value);
-  if(selected.length==0){alert('Please tick at least 1 name');return;}
-  let personName=selected.join(', ');
-  let isElog = currentTab=='E-Log Issue' || currentTab=='Priority Job';
-  let issue = isElog ? document.getElementById('jobIssue').value.trim() : '';
-  let finding = isElog ? document.getElementById('jobFinding').value.trim() : '';
-  let action = isElog ? document.getElementById('jobAction').value.trim() : '';
-  let remarks = currentTab=='Installation' ? document.getElementById('jobRemarks').value.trim() : '';
-  jobs.push({tab:currentTab,title:t,issue,finding,action,remarks,person:personName,status:document.getElementById('jobStatus').value,date:document.getElementById('jobDate').value});
-  document.getElementById('jobTitle').value='';
-  document.getElementById('jobIssue').value=''; document.getElementById('jobFinding').value=''; document.getElementById('jobAction').value=''; document.getElementById('jobRemarks').value='';
-  document.querySelectorAll('#jobPersonChecks input:checked').forEach(c=>c.checked=false);
-  save();render();
-}
+document.getElementById('mainTitle').innerText=mainTitle;
+
+function save(){localStorage.setItem('movJobs',JSON.stringify(jobs));localStorage.setItem('movTeam',JSON.stringify(team));localStorage.setItem('movTitle',mainTitle);}
+function setTab(btn,tab){currentTab=tab;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');document.getElementById('tabName').innerText=tab;document.querySelector('.tabName2').innerText=tab;render();}
+function fillPerson(selectId){document.getElementById(selectId).innerHTML=team.map(n=>`<option>${n}</option>`).join('');}
+function addJob(){let t=document.getElementById('jobTitle').value.trim();if(!t){alert('Isi tajuk kerja dulu bos');return;}jobs.push({tab:currentTab,title:t,note:document.getElementById('jobNote').value,person:document.getElementById('jobPerson').value,status:document.getElementById('jobStatus').value,date:document.getElementById('jobDate').value});document.getElementById('jobTitle').value='';document.getElementById('jobNote').value='';save();render();}
 function moveJob(i){let s=jobs[i].status;jobs[i].status=s=='No Action'?'In-Progress':s=='In-Progress'?'Complete':'No Action';save();render();}
-function delJob(i){if(confirm('Delete this task?')){jobs.splice(i,1);save();render();}}
-function save(){localStorage.setItem('movJobs',JSON.stringify(jobs));}
-function getFiltered(){
-  let list=jobs.map((j,idx)=>({...j,idx})).filter(j=>j.tab==currentTab);
-  if(currentFilter!='ALL') list=list.filter(j=>j.person.split(',').map(s=>s.trim()).includes(currentFilter));
-  if(searchText) list=list.filter(j=> (j.title+' '+(j.issue||'')+' '+(j.finding||'')+' '+(j.action||'')+' '+(j.remarks||'')).toLowerCase().includes(searchText.toLowerCase()) || j.person.toLowerCase().includes(searchText.toLowerCase()) || j.date.includes(searchText));
-  return list;
-}
+function delJob(i){if(confirm('Padam kerja ni?')){jobs.splice(i,1);save();render();}}
+function openEdit(i){editIndex=i;let j=jobs[i];fillPerson('editPerson');document.getElementById('editTitle').value=j.title;document.getElementById('editNote').value=j.note||'';document.getElementById('editPerson').value=j.person;document.getElementById('editStatus').value=j.status;document.getElementById('editDate').value=j.date;document.getElementById('editModal').classList.add('open');}
+function saveEdit(){let j=jobs[editIndex];j.title=document.getElementById('editTitle').value;j.note=document.getElementById('editNote').value;j.person=document.getElementById('editPerson').value;j.status=document.getElementById('editStatus').value;j.date=document.getElementById('editDate').value;save();closeModal('editModal');render();}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function editTitle(){let n=prompt('Tukar tajuk dashboard:',mainTitle);if(n){mainTitle=n;document.getElementById('mainTitle').innerText=n;save();}}
+function openTeamModal(){renderTeamEdit();document.getElementById('teamModal').classList.add('open');}
+function addPerson(){let n=document.getElementById('newPerson').value.trim().toUpperCase();if(!n)return;if(team.includes(n)){alert('Nama dah ada');return;}team.push(n);document.getElementById('newPerson').value='';save();render();renderTeamEdit();}
+function delPerson(idx){if(confirm('Padam '+team[idx]+' ?')){team.splice(idx,1);save();render();renderTeamEdit();}}
+function renamePerson(idx){let n=prompt('Tukar nama '+team[idx]+' kepada:',team[idx]);if(n){team[idx]=n.trim().toUpperCase();save();render();renderTeamEdit();}}
+function renderTeamEdit(){document.getElementById('teamEditList').innerHTML=team.map((n,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px;align-items:center"><span style="flex:1;background:#f1f5f9;padding:8px;border-radius:8px;font-weight:bold" onclick="renamePerson(${i})">${n} ✏️</span><button onclick="delPerson(${i})" style="background:#ef4444;color:white;border:none;padding:8px;border-radius:8px">Padam</button></div>`).join('');}
 function render(){
-  let list=getFiltered();
-  document.getElementById('searchCount').innerText=list.length;
+  fillPerson('jobPerson');
+  document.getElementById('teamList').innerHTML=team.map((n,i)=>`<div class="person">${n} <span onclick="delPerson(${i})">❌</span></div>`).join('');
+  let list=jobs.map((j,idx)=>({...j,idx})).filter(j=>j.tab==currentTab);
   let c=list.filter(j=>j.status=='Complete'),p=list.filter(j=>j.status=='In-Progress'),n=list.filter(j=>j.status=='No Action');
   document.getElementById('totalJob').innerText=list.length;
   document.getElementById('pct').innerText=list.length?Math.round(c.length/list.length*100)+'%':'0%';
   document.getElementById('barC').innerText=c.length;document.getElementById('barC').style.height=(20+c.length*18)+'px';
   document.getElementById('barP').innerText=p.length;document.getElementById('barP').style.height=(20+p.length*18)+'px';
   document.getElementById('barN').innerText=n.length;document.getElementById('barN').style.height=(20+n.length*18)+'px';
-  let html=(arr)=>arr.map(j=>{
-    let detail='';
-    if(j.issue||j.finding||j.action||j.remarks){
-      detail=`<div class="detail">${j.issue?`<b>Issue:</b> ${j.issue}<br>`:''}${j.finding?`<b>Finding:</b> ${j.finding}<br>`:''}${j.action?`<b>Action Taken:</b> ${j.action}<br>`:''}${j.remarks?`<b>Remarks:</b> ${j.remarks}`:''}</div>`;
-    }
-    return `<div class="job"><b>${j.title}</b>${detail}<span>${j.person} - ${j.date} - ${j.tab}</span><button class="move" onclick="moveJob(${j.idx})">Change Status To ${j.status=='No Action'?'In-Progress':j.status=='In-Progress'?'Complete':'No Action'}</button><button class="del" onclick="delJob(${j.idx})">Delete</button></div>`;
-  }).join('')||'<p style="text-align:center;color:#999;font-size:12px">No Task Found</p>';
+  let html=(arr)=>arr.map(j=>`<div class="job"><b>${j.title}</b>${j.note?`<div style="color:#444;margin:3px 0">${j.note}</div>`:''}<span>👤 ${j.person} • 📅 ${j.date}</span><div class="btns"><button class="move" onclick="moveJob(${j.idx})">Tukar Status ➜</button><button class="edit" onclick="openEdit(${j.idx})">✏️ Edit</button><button class="del" onclick="delJob(${j.idx})">Padam</button></div></div>`).join('')||'<p style="text-align:center;color:#999;font-size:12px">Tiada kerja</p>';
   document.getElementById('colComplete').innerHTML=html(c);
   document.getElementById('colProgress').innerHTML=html(p);
   document.getElementById('colNoAction').innerHTML=html(n);
 }
-function doPrint(){printMode='one';buildPrint();window.print();}
-function doPrintAll(){printMode='all';buildPrint();window.print();}
-function buildPrint(){
-  document.getElementById('printDate').innerText=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-  let data=[];
-  if(printMode=='one'){ data=getFiltered(); document.getElementById('printTitle').innerText='Category: '+currentTab + (currentFilter!='ALL'?' | Name: '+currentFilter:' | Name: ALL') + (searchText?' | Search: '+searchText:''); }
-  else{ data=jobs.map((j,idx)=>({...j,idx})); if(currentFilter!='ALL') data=data.filter(j=>j.person.split(',').map(s=>s.trim()).includes(currentFilter)); if(searchText) data=data.filter(j=>j.title.toLowerCase().includes(searchText.toLowerCase())); document.getElementById('printTitle').innerText='Category: ALL TABS' + (currentFilter!='ALL'?' | Name: '+currentFilter:' | Name: ALL') + (searchText?' | Search: '+searchText:''); }
-  let cc=data.filter(j=>j.status=='Complete').length;
-  document.getElementById('printSummary').innerText=`Total: ${data.length} tasks | Complete: ${cc} | In-Progress: ${data.filter(j=>j.status=='In-Progress').length} | No Action: ${data.filter(j=>j.status=='No Action').length}`;
-  document.getElementById('printBody').innerHTML=data.map((j,i)=>`<tr><td>${i+1}</td><td>${j.tab}</td><td>${j.title}</td><td>${j.issue||'-'}</td><td>${j.finding||'-'}</td><td>${j.action||'-'}</td><td>${j.remarks||'-'}</td><td>${j.person}</td><td>${j.date}</td><td>${j.status}</td></tr>`).join('')||'<tr><td colspan="10" style="text-align:center">No Data</td></tr>';
-}
-function exportExcel(){
-  let data = printMode=='all'? jobs : getFiltered();
-  let csv="No,Category,Task,Issue,Finding,Action Taken,Remarks,Name,Date,Status\n"+data.map((j,i)=>`${i+1},"${j.tab}","${j.title}","${j.issue||''}","${j.finding||''}","${j.action||''}","${j.remarks||''}","${j.person}","${j.date}","${j.status}"`).join("\n");
-  let blob=new Blob(['\ufeff'+csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MOV_TRACKING_'+currentTab+'.csv';a.click();
-}
-renderTeam(); render();
+render();
 </script>
 </body>
 </html>
