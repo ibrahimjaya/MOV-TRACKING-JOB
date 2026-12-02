@@ -36,28 +36,23 @@ input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd
 </style>
 </head>
 <body>
-
-<div class="header"><h1>MOV TRACKING RECORD V3 - ADA EDIT</h1><p>Team MOV • <span id="today"></span> • Kalau nampak V3 ni, file baru dah jadi ✅</p></div>
-
+<div class="header"><h1>MOV TRACKING RECORD V3 - ADA EDIT</h1><p>Team MOV • <span id="today"></span> • Kalau nampak V3 ni, GitHub dah update ✅</p></div>
 <div class="tabs">
 <button class="tab active" onclick="setTab(this,'E-Log Issue')">E-Log Issue</button>
 <button class="tab" onclick="setTab(this,'Installation')">Installation</button>
 <button class="tab" onclick="setTab(this,'Priority Job')">Priority Job</button>
 <button class="tab" onclick="setTab(this,'Meeting')">Meeting</button>
 </div>
-
 <div class="card">
 <h3>👥 Team Attend - <span id="tabName">E-Log Issue</span></h3>
 <div class="team" id="teamList"></div>
 <div class="row" style="margin-top:10px"><input id="newPerson" placeholder="Nama baru"><button class="btn" onclick="addPerson()" style="width:120px;background:#0b2a4a">+ Nama</button></div>
 </div>
-
 <div class="card">
 <h3>📊 Graph - <span class="tabName2">E-Log Issue</span></h3>
 <div class="graph"><div class="bar"><div id="barC" style="height:20px;background:#16a34a">0</div>Complete</div><div class="bar"><div id="barP" style="height:20px;background:#eab308">0</div>In-Progress</div><div class="bar"><div id="barN" style="height:20px;background:#ef4444">0</div>No Action</div></div>
 <p style="text-align:center;font-size:12px">Total: <b id="totalJob">0</b> | Siap: <b id="pct">0%</b></p>
 </div>
-
 <div class="card">
 <h3>➕ Key In Kerja Baru</h3>
 <input id="jobTitle" placeholder="Contoh: 75 MOV 166 - T 7508">
@@ -68,13 +63,11 @@ input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd
 <div class="row"><select id="jobStatus"><option value="No Action">No Action</option><option value="In-Progress">In-Progress</option><option value="Complete">Complete</option></select><input id="jobDate" type="date"></div>
 <button class="btn" onclick="addJob()">+ TAMBAH KERJA</button>
 </div>
-
 <div class="board">
 <div class="col complete"><h4>COMPLETE</h4><div id="colComplete"></div></div>
 <div class="col progress"><h4>IN-PROGRESS</h4><div id="colProgress"></div></div>
 <div class="col noaction"><h4>NO ACTION</h4><div id="colNoAction"></div></div>
 </div>
-
 <script>
 let currentTab='E-Log Issue';
 let jobs=JSON.parse(localStorage.getItem('movJobsV3')||'[]');
