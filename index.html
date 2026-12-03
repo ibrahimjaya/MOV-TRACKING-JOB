@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOV TRACKING</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;padding:12px}
+h1{text-align:center;font-size:22px;margin:8px 0}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+input{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin:6px 0;font-size:15px}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.names label{background:#eef2ff;border:1px solid #c7d2fe;padding:8px 12px;border-radius:20px;font-size:14px}
+.names input{width:auto;margin-right:5px}
+.names label.on{background:#4f46e5;color:#fff}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#4f46e5;color:#fff;font-size:16px;font-weight:700}
+.job{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;border-left:5px solid #4f46e5}
+.job b{font-size:16px}.meta{color:#666;font-size:12px;margin:4px 0}
+.row{display:flex;gap:6px;margin-top:8px}.row button{padding:8px;font-size:13px}
+.done{background:#16a34a}.del{background:#ef4444}.job.siap{opacity:.6;border-left-color:#16a34a}.job.siap b{text-decoration:line-through}
+</style></head><body>
+<h1>📋 MOV TRACKING JOB</h1>
+<div class="card">
+<input id="title" placeholder="Tajuk job / Task...">
+<input id="date" type="date">
+<div class="names" id="names"></div>
+<button onclick="addJob()">+ ADD TASK</button>
+</div>
+<div id="list"></div>
+<script>
+const TEAM=["IBRAHIM","RIDZUAN","AHMAD","HAFIZUL","AZWAN","LUQMAN"];
+let jobs=JSON.parse(localStorage.getItem('movJobs')||'[]');
+let sel=new Set();
+function save(){localStorage.setItem('movJobs',JSON.stringify(jobs));render();}
+function renderNames(){
+  document.getElementById('names').innerHTML=TEAM.map(n=>`<label class="${sel.has(n)?'on':''}"><input type="checkbox" ${sel.has(n)?'checked':''} onchange="toggleName('${n}')"> ${n}</label>`).join('');
+}
+function toggleName(n){sel.has(n)?sel.delete(n):sel.add(n);renderNames();}
+function addJob(){
+  let t=document.getElementById('title').value.trim();
+  if(!t) return alert('Isi tajuk dulu bos');
+  if(sel.size==0) return alert('Tick nama dulu bos');
+  jobs.unshift({id:Date.now(),title:t,date:document.getElementById('date').value||'Tiada tarikh',names:[...sel],done:false});
+  document.getElementById('title').value='';sel.clear();save();alert('Dah tambah!');
+}
+function toggleDone(id){let j=jobs.find(x=>x.id==id);j.done=!j.done;save();}
+function delJob(id){if(confirm('Padam task ni?')){jobs=jobs.filter(x=>x.id!=id);save();}}
+function render(){
+  renderNames();
+  document.getElementById('list').innerHTML=jobs.length?jobs.map(j=>`<div class="job ${j.done?'siap':''}"><b>${j.title}</b><div class="meta">📅 ${j.date} • 👥 ${j.names.join(', ')}</div><div class="row"><button class="done" onclick="toggleDone(${j.id})">${j.done?'↩ Belum Siap':'✅ Siap'}</button><button class="del" onclick="delJob(${j.id})">🗑 Padam</button></div></div>`).join(''):'<p style="text-align:center;color:#888">Tiada task lagi. Add task kat atas.</p>';
+}
+render();
+</script></body></html>
