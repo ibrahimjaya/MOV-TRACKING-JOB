@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MOV TRACKING RECORD V8 - SYNC</title>
+<title>MOV TRACKING RECORD V9 - SYNC</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f0f2f5;padding:10px}
@@ -44,33 +44,24 @@ input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd
 .job-top b{font-size:14px;line-height:1.3;flex:1}
 .job-actions{display:flex;gap:4px;flex-shrink:0}
 .iconBtn{width:32px;height:32px;border-radius:50%;border:1px solid #ddd;background:#f8fafc;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
-.iconBtn:hover{background:#e2e8f0}
 .dotMenu{position:relative}
 .dotDrop{display:none;position:absolute;right:0;top:34px;background:white;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 15px rgba(0,0,0,.2);width:170px;z-index:99;overflow:hidden}
 .dotDrop button{display:block;width:100%;text-align:left;border:none;background:white;padding:10px 12px;font-size:12px;font-weight:bold;cursor:pointer}
-.dotDrop button:hover{background:#f1f5f9}
 .dotDrop button.del{color:#ef4444}
 .job-body{padding:0 12px 12px}
 .job .detail{background:#f8fafc;padding:8px;border-left:3px solid #0b2a4a;margin:6px 0}
-.job .detail b{font-size:12px;margin:4px 0 2px}
 .job .meta{color:#888;font-size:11px;margin:8px 0}
 .job .move{width:100%;padding:8px;font-size:12px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;background:#0b2a4a;color:white}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;overflow:auto;padding:15px}
 .modalBox{background:white;max-width:650px;margin:20px auto;border-radius:12px;overflow:hidden}
 .reportHead{background:#0b2a4a;color:white;padding:18px;text-align:center}
-.reportHead h2{margin:0;font-size:18px}
-.reportHead p{margin:5px 0 0;font-size:11px;opacity:.8}
-.reportBody{padding:18px}
-.reportBody table{width:100%;border-collapse:collapse;font-size:13px}
-.reportBody td{border:1px solid #ddd;padding:10px;vertical-align:top}
-.reportBody td:first-child{width:130px;background:#f8fafc;font-weight:bold}
 .reportBtns{display:flex;gap:8px;padding:0 18px 18px}
 .reportBtns button{flex:1;padding:11px;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
 @media(max-width:600px){.board{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="header"><h1>MOV TRACKING RECORD V8 - SYNC</h1><p>Team MOV • <span id="today"></span> • Semua Orang Sync Sama ✅</p></div>
+<div class="header"><h1>MOV TRACKING RECORD V9 - SYNC</h1><p>Team MOV • <span id="today"></span> • Semua Orang Sync Sama ✅</p></div>
 <div class="syncBar" id="syncBar">🔄 Connecting to Cloud...</div>
 <div class="tabs">
 <button class="tab active" onclick="setTab(this,'E-Log Issue')">E-Log Issue</button>
@@ -114,38 +105,24 @@ input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd
 </div>
 <div class="modal" id="viewModal" onclick="if(event.target==this) closeModal()">
 <div class="modalBox">
-<div class="reportHead"><h2>MOV TRACKING REPORT</h2><p id="repTab">E-Log Issue • Team MOV</p></div>
-<div class="reportBody">
-<table>
-<tr><td>Equipment / Title</td><td id="repTitle"></td></tr>
-<tr><td>Issue</td><td id="repIssue"></td></tr>
-<tr><td>Finding</td><td id="repFinding"></td></tr>
-<tr><td>Action Taken</td><td id="repAction"></td></tr>
-<tr><td>Person Involved</td><td id="repPerson"></td></tr>
-<tr><td>Date</td><td id="repDate"></td></tr>
-<tr><td>Status</td><td id="repStatus"></td></tr>
-</table>
-<p style="font-size:11px;color:#888;margin-top:12px;text-align:center">This report is generated from MOV Tracking Record System.<br>For Internal Use Only.</p>
-</div>
-<div class="reportBtns">
-<button style="background:#0b2a4a;color:white" onclick="printThisReport()">🖨️ Save as PDF / Print</button>
-<button style="background:#e2e8f0" onclick="closeModal()">Tutup</button>
-</div>
+<div class="reportHead" style="background:#0b2a4a;color:white;padding:18px;text-align:center"><h2 style="margin:0">MOV TRACKING REPORT</h2><p id="repTab">E-Log Issue • Team MOV</p></div>
+<div style="padding:18px"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><td style="border:1px solid #ddd;padding:10px;background:#f8fafc;font-weight:bold;width:130px">Equipment / Title</td><td style="border:1px solid #ddd;padding:10px" id="repTitle"></td></tr><tr><td style="border:1px solid #ddd;padding:10px;background:#f8fafc;font-weight:bold">Issue</td><td style="border:1px solid #ddd;padding:10px" id="repIssue"></td></tr><tr><td style="border:1px solid #ddd;padding:10px;background:#f8fafc;font-weight:bold">Finding</td><td style="border:1px solid #ddd;padding:10px" id="repFinding"></td></tr><tr><td style="border:1px solid #ddd;padding:10px;background:#f8fafc;font-weight:bold">Action Taken</td><td style="border:1px solid #ddd;padding:10px" id="repAction"></td></tr><tr><td style="border:1px solid #ddd;padding:10px;background:#f8fafc;font-weight:bold">Person Involved</td><td style="border:1px solid #ddd;padding:10px" id="repPerson"></td></tr><tr><td style="border:1px solid #ddd;padding:10px;background:#f8fafc;font-weight:bold">Date</td><td style="border:1px solid #ddd;padding:10px" id="repDate"></td></tr><tr><td style="border:1px solid #ddd;padding:10px;background:#f8fafc;font-weight:bold">Status</td><td style="border:1px solid #ddd;padding:10px" id="repStatus"></td></tr></table></div>
+<div class="reportBtns"><button style="background:#0b2a4a;color:white" onclick="printThisReport()">🖨️ Save as PDF / Print</button><button style="background:#e2e8f0" onclick="closeModal()">Tutup</button></div>
 </div>
 </div>
 <script>
-// ===== SYNC SETTING - JANGAN UBAH KECUALI NAK TUKAR TEAM BARU =====
-// Bucket ni yang buat semua orang nampak data sama. Kalau bos nak team lain tak campur, tukar nama bucket ni je.
-const BUCKET = "MOV-V8-IBRAHIM-TEAM-2026";
-const CLOUD_URL = "https://kvdb.io/" + BUCKET + "/mov-data";
+// ===== V9 SYNC - CLOUD BARU (CrudCrud) =====
+const API_KEY = "a1b2c3d4e5f64a7b8c9d0e1f2a3b4c5d6";
+const CLOUD_URL = "https://crudcrud.com/api/" + API_KEY + "/movdata";
 let currentTab='E-Log Issue';
 let filterNames=[];
 let searchText='';
 let currentViewIdx=-1;
 let lastSyncHash='';
+let cloudId=null;
 let isSaving=false;
-let jobs=JSON.parse(localStorage.getItem('movJobsV6')||'[]');
-let team=JSON.parse(localStorage.getItem('movTeam')||'["IBRAHIM","RIDZUAN","AHMAD","HAFIZUL","AZWAN","LUQMAN"]');
+let jobs=JSON.parse(localStorage.getItem('movJobsV9')||'[]');
+let team=JSON.parse(localStorage.getItem('movTeamV9')||'["IBRAHIM","RIDZUAN","AHMAD","HAFIZUL","AZWAN","LUQMAN"]');
 if(jobs.length==0){
 jobs=[
 {tab:'E-Log Issue',title:'75 MOV 166 - T 7508',issue:'Failed to operate',finding:'main card , switch mechanism , local remote selector malfunction.',action:'Do troubleshoot & plan to replace with spare IQ MK 2',person:'IBRAHIM, RIDZUAN, AHMAD, HAFIZUL',status:'In-Progress',date:'2026-11-26'},
@@ -157,15 +134,22 @@ document.getElementById('today').innerText=new Date().toLocaleDateString('ms-MY'
 document.getElementById('jobDate').value=new Date().toISOString().slice(0,10);
 function setSync(msg,cls){let b=document.getElementById('syncBar');b.innerText=msg;b.className='syncBar '+cls;}
 function hashStr(s){let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return h;}
+function saveLocal(){localStorage.setItem('movJobsV9',JSON.stringify(jobs));localStorage.setItem('movTeamV9',JSON.stringify(team));}
 async function saveToCloud(){
   let data={jobs:jobs,team:team,updated:Date.now()};
   let str=JSON.stringify(data);
-  localStorage.setItem('movJobsV6',JSON.stringify(jobs));
-  localStorage.setItem('movTeam',JSON.stringify(team));
+  saveLocal();
   lastSyncHash=hashStr(str);
   setSync('🔄 Syncing...','syncing');
   try{
-    await fetch(CLOUD_URL,{method:'POST',body:str,headers:{'Content-Type':'application/json'}});
+    if(cloudId){
+      let r=await fetch(CLOUD_URL+"/"+cloudId,{method:'PUT',body:str,headers:{'Content-Type':'application/json'}});
+      if(!r.ok) throw new Error('put fail');
+    } else {
+      let r=await fetch(CLOUD_URL,{method:'POST',body:str,headers:{'Content-Type':'application/json'}});
+      if(!r.ok) throw new Error('post fail');
+      let j=await r.json(); if(j._id) cloudId=j._id; localStorage.setItem('movCloudId',cloudId);
+    }
     setSync('✅ Synced - Semua orang akan nampak update ni','');
   }catch(e){ setSync('⚠️ Offline - Disimpan kat phone ni dulu, akan sync bila ada internet','off'); }
 }
@@ -173,22 +157,23 @@ async function loadFromCloud(){
   try{
     let r=await fetch(CLOUD_URL);
     if(!r.ok) return;
-    let txt=await r.text();
-    if(!txt || txt=='null' || txt.length<10) return;
-    let data=JSON.parse(txt);
+    let arr=await r.json();
+    if(!Array.isArray(arr) || arr.length==0) return;
+    let data=arr[arr.length-1];
+    if(data._id) { cloudId=data._id; localStorage.setItem('movCloudId',cloudId); }
     if(!data.jobs) return;
-    let h=hashStr(JSON.stringify(data));
+    let h=hashStr(JSON.stringify({jobs:data.jobs,team:data.team,updated:data.updated}));
     if(h==lastSyncHash) return;
-    // Kalau data cloud lagi baru, pakai data cloud
+    // Elak overwrite kalau kita baru je save
+    if(Date.now() - (data.updated||0) < 2000 && isSaving) return;
     jobs=data.jobs; team=data.team||team;
-    localStorage.setItem('movJobsV6',JSON.stringify(jobs));
-    localStorage.setItem('movTeam',JSON.stringify(team));
+    saveLocal();
     lastSyncHash=h;
     setSync('✅ Synced - Data terkini dari team','');
     render();
-  }catch(e){ /* offline, pakai local */ }
+  }catch(e){}
 }
-function save(){ saveToCloud(); }
+function save(){ isSaving=true; saveToCloud(); setTimeout(()=>isSaving=false,2000); }
 function setTab(btn,tab){currentTab=tab;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');document.getElementById('tabName').innerText=tab;document.getElementById('graphTab').innerText=tab;render();}
 function getPickedNames(){let picked=[];document.querySelectorAll('.pickChk:checked').forEach(c=>picked.push(c.value));return picked.join(', ');}
 function updatePickedPreview(){let p=getPickedNames();document.getElementById('pickedPreview').innerText='Dipilih: '+(p||'- Tiada lagi -');document.querySelectorAll('.pickItem').forEach(el=>{let chk=el.querySelector('input');if(chk.checked) el.classList.add('checked'); else el.classList.remove('checked');});}
@@ -243,11 +228,11 @@ document.getElementById('colComplete').innerHTML=html(cc);
 document.getElementById('colProgress').innerHTML=html(pp);
 document.getElementById('colNoAction').innerHTML=html(nn);
 }
+cloudId=localStorage.getItem('movCloudId');
 render();
 loadFromCloud();
 setInterval(loadFromCloud, 4000);
-// Kalau first time, push data awal ke cloud supaya geng dapat
-setTimeout(()=>{ if(lastSyncHash=='') saveToCloud(); }, 1500);
+setTimeout(()=>{ if(!cloudId) saveToCloud(); }, 1500);
 </script>
 </body>
 </html>
