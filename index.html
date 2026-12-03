@@ -130,6 +130,7 @@ let cloudId=null;
 let isSaving=false;
 let jobs=JSON.parse(localStorage.getItem('movJobsV9')||'[]');
 let team=JSON.parse(localStorage.getItem('movTeamV9')||'["IBRAHIM","RIDZUAN","AHMAD","HAFIZUL","AZWAN","LUQMAN"]');
+  if(!team || team.length==0) team=["IBRAHIM","RIDZUAN","AHMAD","HAFIZUL","AZWAN","LUQMAN"];
 if(jobs.length==0){
 jobs=[
 {tab:'E-Log Issue',title:'75 MOV 166 - T 7508',issue:'Failed to operate',finding:'main card , switch mechanism , local remote selector malfunction.',action:'Do troubleshoot & plan to replace with spare IQ MK 2',person:'IBRAHIM, RIDZUAN, AHMAD, HAFIZUL',status:'In-Progress',date:'2026-11-26'},
