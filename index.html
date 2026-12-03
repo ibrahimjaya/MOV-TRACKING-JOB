@@ -112,8 +112,7 @@ input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd
 </div>
 <script>
 // ===== V9 SYNC - CLOUD BARU (CrudCrud) =====
-const API_KEY = "a1b2c3d4e5f64a7b8c9d0e1f2a3b4c5d6";
-const CLOUD_URL = "https://crudcrud.com/api/" + API_KEY + "/movdata";
+  const CLOUD_URL = "https://api.jsonstorage.net/v1/json/mov-team-ibrahim-2026/mov-data";
 let currentTab='E-Log Issue';
 let filterNames=[];
 let searchText='';
@@ -142,14 +141,8 @@ async function saveToCloud(){
   lastSyncHash=hashStr(str);
   setSync('🔄 Syncing...','syncing');
   try{
-    if(cloudId){
-      let r=await fetch(CLOUD_URL+"/"+cloudId,{method:'PUT',body:str,headers:{'Content-Type':'application/json'}});
-      if(!r.ok) throw new Error('put fail');
-    } else {
-      let r=await fetch(CLOUD_URL,{method:'POST',body:str,headers:{'Content-Type':'application/json'}});
-      if(!r.ok) throw new Error('post fail');
-      let j=await r.json(); if(j._id) cloudId=j._id; localStorage.setItem('movCloudId',cloudId);
-    }
+    let r=await fetch(CLOUD_URL,{method:'PUT',body:str,headers:{'Content-Type':'application/json'}});
+    if(!r.ok) throw new Error('put fail');
     setSync('✅ Synced - Semua orang akan nampak update ni','');
   }catch(e){ setSync('⚠️ Offline - Disimpan kat phone ni dulu, akan sync bila ada internet','off'); }
 }
@@ -157,15 +150,10 @@ async function loadFromCloud(){
   try{
     let r=await fetch(CLOUD_URL);
     if(!r.ok) return;
-    let arr=await r.json();
-    if(!Array.isArray(arr) || arr.length==0) return;
-    let data=arr[arr.length-1];
-    if(data._id) { cloudId=data._id; localStorage.setItem('movCloudId',cloudId); }
-    if(!data.jobs) return;
+    let data=await r.json();
+    if(!data || !data.jobs) return;
     let h=hashStr(JSON.stringify({jobs:data.jobs,team:data.team,updated:data.updated}));
     if(h==lastSyncHash) return;
-    // Elak overwrite kalau kita baru je save
-    if(Date.now() - (data.updated||0) < 2000 && isSaving) return;
     jobs=data.jobs; team=data.team||team;
     saveLocal();
     lastSyncHash=h;
@@ -228,7 +216,6 @@ document.getElementById('colComplete').innerHTML=html(cc);
 document.getElementById('colProgress').innerHTML=html(pp);
 document.getElementById('colNoAction').innerHTML=html(nn);
 }
-cloudId=localStorage.getItem('movCloudId');
 render();
 loadFromCloud();
 setInterval(loadFromCloud, 4000);
